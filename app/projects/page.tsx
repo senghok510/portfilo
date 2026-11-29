@@ -120,6 +120,26 @@ const projectGroups: { title: string; projects: Project[] }[] = [
     title: "Hackathon",
     projects: [
       {
+        name: "Hi!ckathon #7 — AI & Democracy (Hi! PARIS)",
+        status: "November 2026",
+        topics: [
+          "Weak supervision",
+          "Self-supervised transformers",
+          "Ridge / LightGBM",
+          "Concordance correlation",
+          "NLP for political science",
+          "Data storytelling",
+        ],
+        description:
+          "Hi! PARIS Hi!ckathon #7 (Group 48): predicting the emotional valence and arousal of 1.24M French, British and US parliamentary excerpts with no official training labels. Two routes over one pipeline — label-free experts taught by signed linguistic anchors (arousal CCC 0.69) and a Ridge/LightGBM head on 622 excerpts we annotated, over features from a token transformer trained from scratch (valence CCC 0.63). The societal deliverable, AGORA, is an observatory of emotional dynamics across 1.31M interventions.",
+        link: "/projects/hiparis-hackathon",
+        links: [
+          { label: "Paper and white book (PDF)", href: "/hiparis/paper-and-whitebook.pdf" },
+          { label: "GitHub repository", href: "https://github.com/senghok510/hackathon_hiparis_gr48" },
+          { label: "AgoraMetrics (live app)", href: "https://ashotakopov.github.io/agorametrics/" },
+        ],
+      },
+      {
         name: "Île-de-France Mobilités Data Visualization Hackathon",
         status: "2026",
         topics: [
