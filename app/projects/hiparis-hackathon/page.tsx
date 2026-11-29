@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Formula } from "@/components/formula";
 import {
@@ -6,11 +7,7 @@ import {
   AngerTrajectories,
   LeaderboardProgress,
 } from "@/components/hiparis/charts";
-import {
-  ArchitectureDiagram,
-  PreprocessingSteps,
-  StatTiles,
-} from "@/components/hiparis/diagrams";
+import { PreprocessingSteps, StatTiles } from "@/components/hiparis/diagrams";
 
 export const metadata: Metadata = {
   title: "Hi!ckathon #7 — AI & Democracy",
@@ -21,6 +18,7 @@ export const metadata: Metadata = {
 const PDF = "/hiparis/paper-and-whitebook.pdf";
 const REPO = "https://github.com/senghok510/hackathon_hiparis_gr48";
 const APP = "https://ashotakopov.github.io/agorametrics/";
+const DIAGRAM = "/hiparis/architecture.drawio";
 
 function Section({
   title,
@@ -254,9 +252,23 @@ export default function HiParisHackathonPage() {
           label="Figure 2"
           title="Two routes to a prediction"
           note="blue: no labels · orange: 622 annotations"
-          caption="Route A distils linguistic evidence across feature views and never sees a label. Route B fits a small supervised head on excerpts the team annotated by hand. Both are calibrated to the working target moments before submission."
+          caption={
+            <>
+              Route A distils linguistic evidence across feature views and never
+              sees a label. Route B fits a small supervised head on excerpts the
+              team annotated by hand. Both are calibrated to the working target
+              moments before submission.{" "}
+              <SourceLink href={DIAGRAM}>Editable draw.io source</SourceLink>.
+            </>
+          }
         >
-          <ArchitectureDiagram />
+          <Image
+            src="/hiparis/architecture.png"
+            alt="System architecture. TRAIN (869,896 unlabelled excerpts) and TEST (372,812) both enter one shared feature pipeline of four stages: rebuilding the missing TF-IDF/SVD families E and I, reverse-engineering the English view with opus-mt-fr-en, a FrozenView mid-rank transform, and a leak-safe split by text hash. The pipeline emits eight feature views, which fan out to two routes. Route A, in blue and using no labels, runs signed linguistic anchors into leave-family-out ridge students and averages the experts. Route B, in orange, combines a token encoder trained from scratch with 622 hand annotations in a RidgeCV plus LightGBM blend. Both routes pass through moment calibration for CCC, giving best arousal CCC .69 from Route A and best valence CCC .63 from Route B."
+            width={2264}
+            height={2220}
+            className="h-auto w-full"
+          />
         </ChartFigure>
         <p>
           <span className="font-medium text-stone-900">
@@ -571,6 +583,10 @@ export default function HiParisHackathonPage() {
           <li>
             <SourceLink href={APP}>AgoraMetrics</SourceLink> — the live Task 2
             observatory.
+          </li>
+          <li>
+            <SourceLink href={DIAGRAM}>architecture.drawio</SourceLink> — the
+            editable draw.io source for Figure 2, openable at diagrams.net.
           </li>
         </ul>
       </Section>
