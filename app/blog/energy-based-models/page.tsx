@@ -1139,17 +1139,23 @@ python3 scripts/ebm-lab/run.py --steps 120        # longer Langevin chains`}</Co
             hint={
               <>
                 <p>
-                  At {shortRun.steps} steps the committed run measures mean energy{" "}
+                  <strong>Measured.</strong> Sampling the committed model with{" "}
+                  {shortRun.steps} steps instead of {trained.steps} gives mean energy{" "}
                   <span className="font-mono">{shortRun.meanEnergy.toFixed(3)}</span>{" "}
                   against <span className="font-mono">{trained.meanEnergy.toFixed(3)}</span>{" "}
-                  at {trained.steps} — but that is {shortRun.steps} steps at{" "}
-                  <em>sampling</em> time on a model trained with {trained.steps}. Training
-                  with <code>--steps 10</code> is a different and worse thing: the
-                  negatives never reach the model&rsquo;s low-energy regions, so the
-                  up-push lands in the wrong place and the energy function runs away from
-                  the data. Expect high-contrast structured noise that the model scores
-                  better than real digits. Figure 5 with K = 1 shows the same failure in
-                  one dimension, where you can see the mechanism.
+                  (Figure 10&rsquo;s <code>short</code> row). That is a short chain at{" "}
+                  <em>sampling</em> time on a model trained with long ones.
+                </p>
+                <p>
+                  <strong>Predicted, not measured here.</strong> Training with{" "}
+                  <code>--steps 10</code> is a different and worse thing, and I did not
+                  run it for this post. The mechanism is the one Figure 5 lets you watch
+                  at K = 1: negatives that never reach the model&rsquo;s own low-energy
+                  regions put the up-push in the wrong place, so those regions keep
+                  deepening unchallenged. Nijkamp et al. document where this ends up on
+                  images — the chain becomes a generator in its own right and the energy
+                  function stops being a meaningful density. Run it and see which part of
+                  that you can detect from the outputs alone.
                 </p>
               </>
             }
