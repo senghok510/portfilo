@@ -10,6 +10,15 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    slug: "energy-based-models",
+    title: "Energy-Based Models and Langevin Dynamics: Sampling by Rolling Downhill in the Rain",
+    date: "2026-12-03",
+    readingTime: "28 min read",
+    summary:
+      "An energy function scores how plausible something is, and that score alone defines a probability distribution — one you can never evaluate, only compare. This is a self-study tour of energy-based models and of Langevin dynamics, the trick that turns an energy gradient into samples: roll downhill, but add noise at every step so you explore the landscape instead of falling to the bottom of it. With five figures that compute their mathematics live in your browser — including an EBM you train yourself and watch carve its own wells — and a 90k-parameter energy model trained on MNIST for the post, reported with its controls and its failures.",
+    tags: ["Generative models", "Sampling", "Deep learning"],
+  },
+  {
     slug: "vgae-graph-generation",
     title:
       "Variational Graph Autoencoders: Generating Graphs to Order",
