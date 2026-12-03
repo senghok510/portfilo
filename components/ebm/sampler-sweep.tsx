@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Figure, Panel } from "@/components/figures/figure-kit";
-import { config, results } from "@/lib/ebm-lab/data";
+import { results } from "@/lib/ebm-lab/data";
 
 const GRID_W = 8 * 29 - 1;
 const GRID_H = 4 * 29 - 1;
@@ -13,24 +13,21 @@ const NOTES: Record<string, string> = {
   train:
     "The settings training used, and the baseline every other row should be read against.",
   long:
-    "Four times as many steps. If 60 steps were already at equilibrium, nothing much should change; if the energy keeps dropping, 60 was not enough.",
+    "Four times as many steps, and the mean energy keeps falling — so 60 steps had not converged to anything. A chain still descending after 240 steps is still optimising, not sampling.",
   short:
-    "Six steps is nowhere near enough to get from uniform noise to anything structured — the chain has barely left where it started.",
+    "Six steps cannot get from uniform noise to anything structured. The mean energy barely moves off the 13.3 that uniform noise scores, and the pictures are still noise.",
   bigstep:
-    "A step size ten times larger. Each update now moves much further than the energy surface is locally flat, so the discretisation is badly wrong even though the energy may look fine.",
+    "A step size ten times larger — and the best-looking grid on the page, at the lowest energy of any row. This is the single most useful result here: as Langevin dynamics this setting is further from correct than the baseline, not closer, and it still wins on both the pictures and the number. A bigger step is a better hill-descender; being a better hill-descender is not being a better sampler.",
   tinystep:
-    "A tenth of the step size. Correct per step, but 60 of them cover a tenth of the distance, so the chain never arrives.",
+    "A tenth of the step size. Each step is more faithful to the underlying equation, and 60 of them cover a tenth of the distance, so the chain never leaves the noise it started in — energy 9.7 against the baseline's 0.17.",
   noiseless:
-    "Pure gradient descent on the energy. The samples are the model's modes, not draws from it — and every chain from a similar start lands in a similar place.",
+    "The noise removed entirely. The mean energy is identical to the baseline to three decimals and the neighbour contrast differs in the fourth. At σ = 0.005 the noise term was never doing anything: the sampler this model was trained with is gradient descent wearing a Langevin costume.",
   loud:
-    "Twenty times the noise. The chain cannot hold onto fine structure; the sampler is injecting detail faster than the gradient can remove it.",
+    "Twenty times the noise, which is still six per cent of what the theory asks for. This is the first row where the noise is large enough to be visible at all — the energy rises and the neighbour contrast climbs as the chain starts failing to hold onto fine structure.",
   theory:
-    "The theoretically correct noise for this step size, σ = √η = " +
-    `${config.langevin.theoryNoise}. On a [−1, 1] pixel scale that is enormous: the ` +
-    "update is so far outside the regime where the Euler–Maruyama discretisation is " +
-    "valid that the chain is essentially re-randomised every step.",
+    "The theoretically correct noise for this step size, σ = √η = 3.16. On a [−1, 1] pixel scale that is enormous: the chain is re-randomised every step and the output is indistinguishable from the uniform noise it started as.",
   theorysmall:
-    "σ = √η again, but with η small enough for the discretisation to mean something, and ten times as many steps to compensate. This is what a faithful sampler costs.",
+    "σ = √η again, with η small enough for the discretisation to be meaningful and ten times as many steps to compensate. It also fails, and differently: the drift is now so weak relative to the noise that 600 steps are nowhere near enough to leave the noise. I did not find a faithful setting that works on this model within a budget I was willing to spend, and that is the honest result.",
 };
 
 export function SamplerSweep() {
@@ -53,11 +50,14 @@ export function SamplerSweep() {
           </strong>{" "}
           Every grid here comes from the <em>same</em> trained energy function and the{" "}
           <em>same</em> 32 starting images. Only the Langevin settings differ, one change
-          per row. The lesson is that an EBM&rsquo;s output quality is not a property of
-          the weights alone: you can make a well-trained model produce nonsense by
-          sampling it badly, and — more insidiously — you can make it produce
-          low-energy-looking nonsense, which is why mean energy is reported next to each
-          grid rather than instead of it.
+          per row. Two results are worth the price of the whole figure. Turning the noise
+          off changes the mean energy by less than 0.001, which means the sampler this
+          model was trained with was never really doing Langevin dynamics. And{" "}
+          <em>raising</em> the step size tenfold — moving further from a valid
+          discretisation, not closer — gives both the lowest energy and the most
+          legible digits. An EBM&rsquo;s output is a property of the model and the
+          sampler together, and the settings that look best are not the ones that are
+          most nearly correct.
         </>
       }
     >

@@ -21,6 +21,7 @@ const noiseless = sweep.find((s) => s.id === "noiseless")!;
 const theory = sweep.find((s) => s.id === "theory")!;
 const theorySmall = sweep.find((s) => s.id === "theorysmall")!;
 const shortRun = sweep.find((s) => s.id === "short")!;
+const bigStep = sweep.find((s) => s.id === "bigstep")!;
 const trained = sweep[0];
 
 export const metadata: Metadata = {
@@ -1084,12 +1085,17 @@ python3 scripts/ebm-lab/run.py --steps 120        # longer Langevin chains`}</Co
             which is more than any sample grid offers.
           </li>
           <li>
-            <strong>It is not copying.</strong> Generated samples sit on average{" "}
+            <strong>It is not copying, and it is also not close.</strong> Generated
+            samples sit on average{" "}
             <span className="font-mono">{nearest.generatedMean.toFixed(2)}</span> away in
             L2 from their nearest training image, against{" "}
             <span className="font-mono">{nearest.testMean.toFixed(2)}</span> for genuine
             held-out digits. A memorising model would put the first number well below the
-            second. This rules out literal copying and <em>nothing else</em>.
+            second, so copying is ruled out. But the first number is{" "}
+            <em>higher</em> than the second, which says the other thing too: a generated
+            image is further from the nearest real digit than a real digit is. The model
+            is not reproducing MNIST. It has learned enough of its structure to score it
+            apart from three controls, and that is the claim the evidence supports.
           </li>
         </ul>
 
@@ -1097,30 +1103,57 @@ python3 scripts/ebm-lab/run.py --steps 120        # longer Langevin chains`}</Co
         <SamplerSweep />
 
         <p>
-          The sweep is where the theory of section 3 meets a real model, and the results
-          are worth reading as a table rather than as pictures. Turning the noise off
-          entirely moves mean energy to{" "}
-          <span className="font-mono">{noiseless.meanEnergy.toFixed(3)}</span> against the
-          trained sampler&rsquo;s{" "}
-          <span className="font-mono">{trained.meanEnergy.toFixed(3)}</span>, and cutting
-          the chain from {trained.steps} steps to {shortRun.steps} moves it to{" "}
-          <span className="font-mono">{shortRun.meanEnergy.toFixed(3)}</span>. Using the
-          theoretically correct <M math="\sigma = \sqrt{\eta} = " />
-          {config.langevin.theoryNoise} at this step size gives{" "}
-          <span className="font-mono">{theory.meanEnergy.toFixed(3)}</span> — the step
-          size is so far outside the regime where Euler–Maruyama is valid that the chain
-          is re-randomised every step. The row that does it properly, with{" "}
-          <M math="\eta = " />{theorySmall.stepSize} and{" "}
-          <M math="\sigma = \sqrt{\eta}" /> over {theorySmall.steps} steps, scores{" "}
-          <span className="font-mono">{theorySmall.meanEnergy.toFixed(3)}</span>: that is
-          what a faithful sampler costs on this model, in compute and in quality.
+          That sweep produced the three results I did not expect, and they are the most
+          useful things on this page.
         </p>
         <p>
-          Which raises the uncomfortable point this post has been circling. The energy
-          function trained with a biased sampler is tuned to that biased sampler. Change
-          the sampler and the samples change, often for the worse even when the change
-          moves <em>towards</em> theoretical correctness. The model and its sampler are
-          one object, and it is a mistake to evaluate either alone.
+          <strong>One: the noise was never doing anything.</strong> Removing it entirely
+          gives mean energy{" "}
+          <span className="font-mono">{noiseless.meanEnergy.toFixed(3)}</span> against the
+          trained sampler&rsquo;s{" "}
+          <span className="font-mono">{trained.meanEnergy.toFixed(3)}</span> — identical
+          to three decimals — and neighbour contrast that differs in the fourth. At{" "}
+          <M math="\sigma = 0.005" /> the noise term is too small to matter next to a
+          gradient step of <M math="\eta/2 = 5" />. So the sampler this model was trained
+          with, and that produced every digit in Figure 7, is gradient descent. Section 3
+          argued that the noise is the whole difference between a sampler and an
+          optimiser; this measurement says that on the practical side of the field, that
+          difference is routinely thrown away.
+        </p>
+        <p>
+          <strong>Two: the most incorrect sampler gives the best pictures.</strong>{" "}
+          Raising the step size tenfold, to <M math="\eta = 100" />, moves the
+          discretisation <em>further</em> from the regime where Euler–Maruyama is valid.
+          It also produces the lowest mean energy of any row —{" "}
+          <span className="font-mono">{bigStep.meanEnergy.toFixed(3)}</span> — and, to my
+          eye, clearly the most legible digits. A larger step is a better hill-descender,
+          and this model is being read by a hill-descender, so a larger step wins. Nothing
+          about that makes it a better approximation to <M math="p_\theta" />.
+        </p>
+        <p>
+          <strong>Three: I could not make a faithful sampler work at all.</strong> Using{" "}
+          <M math="\sigma = \sqrt{\eta}" /> as the derivation requires gives{" "}
+          <span className="font-mono">{theory.meanEnergy.toFixed(3)}</span> at{" "}
+          <M math="\eta = 10" />: on a <M math="[-1,1]" /> pixel scale that noise is
+          larger than the image, and the chain is re-randomised every step. Shrinking{" "}
+          <M math="\eta" /> to {theorySmall.stepSize} so the discretisation means
+          something, and giving it {theorySmall.steps} steps to compensate, fails the
+          other way — the drift is now far too weak to escape the noise it started in, and
+          the result scores{" "}
+          <span className="font-mono">{theorySmall.meanEnergy.toFixed(3)}</span> against
+          uniform noise&rsquo;s{" "}
+          <span className="font-mono">{energy.uniform.mean.toFixed(3)}</span>. I did not
+          find a correct setting that works within a budget I was willing to spend on a
+          laptop. I am not claiming none exists; I am reporting that the obvious ones do
+          not, which is the part usually left out.
+        </p>
+        <p>
+          Taken together these are the uncomfortable point the post has been circling. An
+          energy function trained with a biased sampler is tuned to that biased sampler.
+          Moving the sampler <em>towards</em> theoretical correctness made the output
+          worse every time I tried it here. The model and its sampler are one object, and
+          the honest way to report an EBM is to say which sampler produced the pictures —
+          which is why Figure 10 exists and why the caption of Figure 7 names its settings.
         </p>
       </Section>
 
@@ -1175,19 +1208,25 @@ python3 scripts/ebm-lab/run.py --steps 120        # longer Langevin chains`}</Co
             hint={
               <>
                 <p>
-                  In the committed sweep, <M math="\sigma = \sqrt{\eta}" /> at{" "}
+                  Both directions failed for me, and in different ways.{" "}
+                  <M math="\sigma = \sqrt{\eta}" /> at{" "}
                   <M math={String.raw`\eta = ${config.langevin.stepSize}`} /> gives mean energy{" "}
                   <span className="font-mono">{theory.meanEnergy.toFixed(3)}</span> and
                   neighbour contrast{" "}
-                  <span className="font-mono">{theory.sharpness.toFixed(3)}</span> — the
-                  samples are destroyed, because the noise is larger than the pixel range.
-                  The informative version is to shrink <M math="\eta" /> at the same time:
-                  the <code>theorysmall</code> row uses{" "}
-                  <M math={String.raw`\eta = ${theorySmall.stepSize}`} /> with{" "}
-                  {theorySmall.steps} steps and scores{" "}
-                  <span className="font-mono">{theorySmall.meanEnergy.toFixed(3)}</span>.
-                  The lesson is that you cannot fix the noise without also fixing the step
-                  size, and doing both properly costs an order of magnitude in compute.
+                  <span className="font-mono">{theory.sharpness.toFixed(3)}</span>: the
+                  noise is larger than the pixel range, so the chain is re-randomised
+                  every step. Shrinking <M math="\eta" /> to {theorySmall.stepSize} and
+                  raising the budget to {theorySmall.steps} steps fixes the discretisation
+                  and breaks the travel — the drift is now too weak to leave the noise,
+                  and the result scores{" "}
+                  <span className="font-mono">{theorySmall.meanEnergy.toFixed(3)}</span>{" "}
+                  against uniform noise&rsquo;s{" "}
+                  <span className="font-mono">{energy.uniform.mean.toFixed(3)}</span>.
+                  There is presumably a middle ground; I did not find it inside a
+                  laptop-sized budget. If you do, that is a better result than anything in
+                  this post, and the two numbers to beat are mean energy{" "}
+                  <span className="font-mono">{trained.meanEnergy.toFixed(3)}</span> with
+                  recognisable digits.
                 </p>
               </>
             }
@@ -1640,12 +1679,19 @@ python3 scripts/ebm-lab/run.py --steps 120        # longer Langevin chains`}</Co
               and stops. You get a small set of distinct outputs, each a mode of{" "}
               <M math="p_\theta" />, with the proportion landing on each one determined by
               the basins of attraction of your initialisation — which has no relationship
-              to the probability mass of those modes. The committed run measures this: the
-              noiseless sampler scores mean energy{" "}
-              <span className="font-mono">{noiseless.meanEnergy.toFixed(3)}</span>, against{" "}
-              <span className="font-mono">{trained.meanEnergy.toFixed(3)}</span> for the
-              trained one. Lower energy, worse samples — the clearest demonstration on the
-              page that low energy is not the goal.
+              to the probability mass of those modes.
+            </p>
+            <p>
+              Figure 3 shows this cleanly in one dimension, where the histogram collapses
+              to a spike. The MNIST model gives a sharper lesson: removing the noise
+              changes its mean sample energy from{" "}
+              <span className="font-mono">{trained.meanEnergy.toFixed(3)}</span> to{" "}
+              <span className="font-mono">{noiseless.meanEnergy.toFixed(3)}</span>, which
+              is no change at all. At <M math="\sigma = 0.005" /> against a gradient step
+              of 5, that sampler was already gradient descent. If you expected the answer
+              to be &ldquo;the samples get noticeably worse&rdquo;, the real answer is
+              worse than that: for this model, nothing happens, because the noise was
+              never contributing in the first place.
             </p>
           </Check>
 
