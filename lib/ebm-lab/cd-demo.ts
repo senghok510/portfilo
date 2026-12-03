@@ -215,8 +215,11 @@ export function cdStep(
     eNeg += energy(state.theta, x) / p.batch;
   }
 
-  // The same L2-on-the-energies regulariser the image model uses, which here
-  // reduces to a pull on theta towards zero weighted by the features seen.
+  // Plain weight decay on theta. It plays the same role as the L2-on-the-
+  // energies term in the image model — the contrastive objective sees only
+  // energy differences, so without something pinning the scale down the
+  // deepest well can keep deepening forever — but it is not the same
+  // expression: this penalises theta directly rather than E(x).
   const theta = state.theta.map((t, k) => t - p.lr * (grad[k] + p.alpha * t));
 
   const history = state.history.concat({
