@@ -12,6 +12,8 @@ type Project = {
   topics: string[];
   description: string;
   link?: string;
+  /** Extra material shown under the description, e.g. a report or a demo. */
+  links?: { label: string; href: string }[];
 };
 
 const projectGroups: { title: string; projects: Project[] }[] = [
@@ -118,6 +120,26 @@ const projectGroups: { title: string; projects: Project[] }[] = [
     title: "Hackathon",
     projects: [
       {
+        name: "Hi!ckathon #7 — AI & Democracy (Hi! PARIS)",
+        status: "November 2026",
+        topics: [
+          "Weak supervision",
+          "Self-supervised transformers",
+          "Ridge / LightGBM",
+          "Concordance correlation",
+          "NLP for political science",
+          "Data storytelling",
+        ],
+        description:
+          "Hi! PARIS Hi!ckathon #7 (Group 48): predicting the emotional valence and arousal of 1.24M French, British and US parliamentary excerpts with no official training labels. Two routes over one pipeline — label-free experts taught by signed linguistic anchors (arousal CCC 0.69) and a Ridge/LightGBM head on 622 excerpts we annotated, over features from a token transformer trained from scratch (valence CCC 0.63). The societal deliverable, AGORA, is an observatory of emotional dynamics across 1.31M interventions.",
+        link: "/projects/hiparis-hackathon",
+        links: [
+          { label: "Paper and white book (PDF)", href: "/hiparis/paper-and-whitebook.pdf" },
+          { label: "GitHub repository", href: "https://github.com/senghok510/hackathon_hiparis_gr48" },
+          { label: "AgoraMetrics (live app)", href: "https://ashotakopov.github.io/agorametrics/" },
+        ],
+      },
+      {
         name: "Île-de-France Mobilités Data Visualization Hackathon",
         status: "2026",
         topics: [
@@ -130,7 +152,11 @@ const projectGroups: { title: string; projects: Project[] }[] = [
         ],
         description:
           "Île-de-France Mobilités visualization hackathon (2026): built an interactive data visualization exploring how access to employment relates to public-transport accessibility, using train timetables to reveal territorial inequalities across the region.",
-        link: "https://dataviz.hokseng.dev",
+        link: "/dataviz-idf/index.html",
+        links: [
+          { label: "Open the explorer", href: "/dataviz-idf/explorer.html" },
+          { label: "Method and calculations (PDF)", href: "/dataviz-idf/report_idf.pdf" },
+        ],
       },
       {
         name: "MMBU Challenge: Biomedical Object Detection with Fine-Tuned VLMs",
@@ -241,6 +267,22 @@ export default function ProjectsPage() {
                   <p className="mt-3 leading-relaxed text-stone-600">
                     {project.description}
                   </p>
+                  {project.links?.length ? (
+                    <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-500">
+                      {project.links.map((extra) => (
+                        <a
+                          key={extra.href}
+                          href={extra.href}
+                          {...(extra.href.startsWith("http")
+                            ? { target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
+                          className="underline decoration-stone-300 underline-offset-4 hover:text-stone-900 hover:decoration-stone-500"
+                        >
+                          {extra.label}
+                        </a>
+                      ))}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>

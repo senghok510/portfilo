@@ -14,3 +14,12 @@ export function Formula({ math }: { math: string }) {
     />
   );
 }
+
+/** The same, inline, for symbols mentioned mid-sentence. */
+export function M({ math }: { math: string }) {
+  const html = katex.renderToString(math, {
+    displayMode: false,
+    throwOnError: false,
+  });
+  return <span dangerouslySetInnerHTML={{ __html: html }} />;
+}

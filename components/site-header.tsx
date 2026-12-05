@@ -7,8 +7,8 @@ const links = [
   { href: "/", label: "about" },
   { href: "/projects", label: "projects" },
   { href: "/internships", label: "internships" },
-  { href: "/blog", label: "blog" },
   { href: "/cv", label: "cv" },
+  { href: "/blog", label: "blog" },
 ];
 
 function isActive(pathname: string, href: string) {
