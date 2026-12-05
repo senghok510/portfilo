@@ -14,6 +14,16 @@ export default function BlogPage() {
       <p className="mt-2 text-stone-600">
         Notes and explainers on ideas in machine learning I find interesting.
       </p>
+      <p className="mt-4 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-600">
+        Reading other people&apos;s work rather than mine?{" "}
+        <Link
+          href="/blog/resources"
+          className="font-medium underline decoration-stone-300 underline-offset-4 hover:decoration-stone-500"
+        >
+          Saved resources
+        </Link>{" "}
+        is the shelf of articles and explainers I keep for a second read.
+      </p>
       <ul className="mt-8 space-y-10">
         {posts.map((post) => (
           <li key={post.slug}>
