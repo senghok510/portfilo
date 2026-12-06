@@ -34,6 +34,22 @@ export const resourceGroups: ResourceGroup[] = [
       },
     ],
   },
+  {
+    title: "Up next",
+    blurb:
+      "Saved to read, not read yet. Each one moves to a group above, with a proper note, once I have been through it.",
+    resources: [
+      {
+        title: "Foundations of NLP Explained Visually: Beam Search, How It Works",
+        url: "https://towardsdatascience.com/foundations-of-nlp-explained-visually-beam-search-how-it-works-1586b9849a24/",
+        source: "Towards Data Science",
+        added: "2026-12",
+        tags: ["Beam search", "Decoding", "NLP"],
+        note:
+          "Beam search is the decoding step behind sequence-to-sequence models and text generation: instead of committing to the single most likely token at each step, it keeps several candidate sequences alive. Saved for a visual walkthrough of how it works.",
+      },
+    ],
+  },
 ];
 
 export function formatAdded(added: string) {
