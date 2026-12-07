@@ -40,6 +40,15 @@ export const resourceGroups: ResourceGroup[] = [
       "Saved to read, not read yet. Each one moves to a group above, with a proper note, once I have been through it.",
     resources: [
       {
+        title: "What are Diffusion Models?",
+        url: "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/",
+        source: "Lilian Weng · Lil'Log",
+        added: "2026-12",
+        tags: ["Diffusion models", "Generative models", "Image generation"],
+        note:
+          "A long-form reference on diffusion models: the forward and reverse diffusion processes, conditioned generation including classifier-free guidance, ways to speed up sampling, scaling up resolution and quality, and model architecture. Saved as the post to go back to for the maths behind my mask-generation project.",
+      },
+      {
         title: "Foundations of NLP Explained Visually: Beam Search, How It Works",
         url: "https://towardsdatascience.com/foundations-of-nlp-explained-visually-beam-search-how-it-works-1586b9849a24/",
         source: "Towards Data Science",
