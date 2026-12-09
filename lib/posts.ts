@@ -10,6 +10,15 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    slug: "simulated-annealing",
+    title: "Simulated Annealing: Accepting a Worse Answer on Purpose",
+    date: "2026-12-08",
+    readingTime: "26 min read",
+    summary:
+      "Greedy search stops at the first local minimum and no amount of extra compute moves it. The fix is one line long: sometimes accept a worse state, with a probability that depends on how much worse and on a temperature you lower as you go. This is a self-study tour of the Metropolis rule and simulated annealing \u2014 where the acceptance rule comes from, why it never needs the partition function, and what the temperature is actually doing \u2014 with seven figures that compute their own mathematics live in your browser, a travelling-salesman experiment measured against tours proved optimal, and the places the same Boltzmann distribution turns up in language models.",
+    tags: ["Optimisation", "Sampling", "LLMs"],
+  },
+  {
     slug: "energy-based-models",
     title: "Energy-Based Models and Langevin Dynamics: Sampling by Rolling Downhill in the Rain",
     date: "2026-12-03",
