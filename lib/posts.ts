@@ -10,6 +10,15 @@ export type Post = {
 
 export const posts: Post[] = [
   {
+    slug: "dead-ends-secure-exploration",
+    title: "Dead-Ends and Secure Exploration: Capping What Exploration May Try",
+    date: "2026-12-10",
+    readingTime: "29 min read",
+    summary:
+      "Some states decide your fate and then make you keep playing. An agent that walks off a ledge in Montezuma's Revenge is already finished, but it goes on acting for an unknown number of uninformative steps before the environment admits it — and when such states are everywhere and the reward is far away, exploration fails exponentially before learning has even begun. This is a tutorial on Fatemi et al.'s ICML 2019 paper: the bridge effect, the security property an exploration policy ought to have, and the one trick — an undiscounted auxiliary MDP paying −1 for dying — that turns an unknowable condition into a value function you can learn. With six figures that compute their own mathematics exactly in your browser, and no experiment to run.",
+    tags: ["Reinforcement learning", "Exploration", "Paper tutorial"],
+  },
+  {
     slug: "simulated-annealing",
     title: "Simulated Annealing: Accepting a Worse Answer on Purpose",
     date: "2026-12-08",
